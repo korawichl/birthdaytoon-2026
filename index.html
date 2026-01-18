@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Happy Birthday My Love 💗</title>
+    <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --sweet-pink: #ff8eb3;
+            --soft-pink: #ffe6f0;
+            --dark-pink: #d43f6d;
+            --glass: rgba(255, 255, 255, 0.85);
+            --night-sky: #000000;
+        }
+
+        * { box-sizing: border-box; font-family: 'Mitr', sans-serif; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0; height: 100vh; overflow: hidden;
+            background: linear-gradient(135deg, #ffe6f0 0%, #ffb6d5 100%);
+            display: flex; align-items: center; justify-content: center;
+            position: fixed; width: 100%; transition: background 3s ease-in-out;
+        }
+
+        body.night-mode { background: var(--night-sky); }
+
+        /* --- PIN UI ใหม่ --- */
+        .pin-container { display: flex; flex-direction: column; align-items: center; width: 100%; }
+        .pin-dots { display: flex; gap: 15px; margin: 25px 0; }
+        .pin-dots span { 
+            width: 18px; height: 18px; border: 2px solid var(--sweet-pink); 
+            border-radius: 50%; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+        }
+        .pin-dots span.filled { 
+            background: var(--dark-pink); transform: scale(1.3); 
+            box-shadow: 0 0 15px var(--sweet-pink); border-color: var(--dark-pink);
+        }
+        .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; width: 100%; max-width: 280px; }
+        .pin-btn { 
+            background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(255, 255, 255, 0.8); 
+            aspect-ratio: 1/1; border-radius: 20px; font-size: 1.4rem; color: var(--dark-pink);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05); cursor: pointer; transition: all 0.2s;
+            backdrop-filter: blur(5px);
+        }
+        .pin-btn:active { transform: scale(0.9); background: var(--sweet-pink); color: white; }
+        .pin-btn.special { background: rgba(212, 63, 109, 0.1); font-weight: bold; }
+
+        /* --- Memories Slide --- */
+        .slide-container { width: 100%; height: 300px; position: relative; border-radius: 20px; overflow: hidden; background: #eee; }
+        .mslide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: 1.5s ease-in-out; }
+
+        /* --- Card & UI --- */
+        .card {
+            width: 90vw; max-width: 400px; background: var(--glass);
+            backdrop-filter: blur(15px); border-radius: 35px; padding: 30px;
+            text-align: center; display: none; box-shadow: 0 15px 35px rgba(255, 105, 180, 0.25);
+            border: 1px solid #fff; animation: cardPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .card.active { display: flex; flex-direction: column; align-items: center; }
+
+        /* --- Final Scene --- */
+        #finalScene {
+            position: fixed; inset: 0; display: none; z-index: 3000;
+            flex-direction: column; align-items: center; justify-content: center;
+        }
+        .fade-text {
+            color: #ffffff; font-size: 1.8rem; text-align: center;
+            opacity: 0; transition: opacity 4s ease-in-out;
+            text-shadow: 0 0 20px rgba(255,255,255,0.8);
+        }
+        .fade-text.show { opacity: 1; }
+        #giftBtnContainer { opacity: 0; transition: opacity 2s ease-in-out; display: none; flex-direction: column; align-items: center; }
+
+        .rising-star {
+            position: fixed; bottom: -20px; background: #fff; border-radius: 50%;
+            box-shadow: 0 0 10px #fff; pointer-events: none;
+            animation: starRise 8s linear infinite;
+        }
+        @keyframes starRise {
+            0% { transform: translateY(0) scale(0); opacity: 0; }
+            20% { opacity: 1; transform: scale(1); }
+            100% { transform: translateY(-110vh) scale(0.2); opacity: 0; }
+        }
+
+        /* --- Coupon Card --- */
+        .coupon-box {
+            background: white; border: 2px dashed var(--sweet-pink); border-radius: 20px;
+            padding: 20px; margin-top: 15px; width: 100%;
+        }
+
+        .main-btn { background: var(--dark-pink); color: #fff; border: none; padding: 12px 25px; border-radius: 25px; cursor: pointer; margin-top: 15px; width: 100%; font-weight: 500; }
+        @keyframes cardPop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop><source src="hugo-official-mv.mp3" type="audio/mpeg"></audio>
+    <audio id="sfxClick"><source src="click.mp3" type="audio/mpeg"></audio>
+    <audio id="sfxCorrect"><source src="correct.mp3" type="audio/mpeg"></audio>
+    <audio id="sfxMagic"><source src="magic.mp3" type="audio/mpeg"></audio>
+
+    <div class="card active" id="p1">
+        <h1>🎮 เล่นเกมกัน!</h1>
+        <p>จิ้มหัวใจให้ครบ 5 ดวงนะจ๊ะ</p>
+        <div id="gameBox" style="height: 180px; width:100%; border: 2px dashed pink; position: relative; border-radius: 20px; overflow: hidden; background: rgba(255,255,255,0.3);"></div>
+        <div id="score" style="margin-top: 10px; font-weight: bold;">0 / 5</div>
+    </div>
+
+    <div class="card" id="p2">
+        <h1 style="margin-bottom: 5px;">🔐 Unlock My Heart</h1>
+        <p style="margin: 0; color: #888; font-size: 0.85rem;">ใส่รหัสผ่านวันพิเศษของเรา</p>
+        <div class="pin-container">
+            <div class="pin-dots"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="pin-pad" id="pinPad"></div>
+        </div>
+    </div>
+
+    <div class="card" id="p3">
+        <h1>📸 ความทรงจำของเรา</h1>
+        <div class="slide-container">
+            <img src="download (1).jpg" class="mslide" style="opacity: 1;">
+            <img src="bfb46d70-949b-483a-9d77-5c8358caefff.jpg" class="mslide">
+            <img src="4b13774d-5c2a-4a8d-ace1-fe3a3318dc16.jpg" class="mslide">
+        </div>
+        <p style="font-size: 0.8rem; color: #888; margin-top: 10px;">รอสักครู่... รูปกำลังเลื่อนนะจ๊ะ</p>
+    </div>
+
+    <div class="card" id="p4">
+        <h1>💌 มีจดหมายถึงเธอ</h1>
+        <div onclick="openLetter()" style="font-size: 4.5rem; cursor: pointer; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.1));">✉️</div>
+    </div>
+
+    <div class="full-letter-overlay" id="fullLetter" style="position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 2000; display: none; align-items: center; justify-content: center; backdrop-filter: blur(15px);">
+        <div style="width: 85%; height: 80%; background: #fdfcf0; border-radius: 15px; padding: 25px; position: relative; display: flex; flex-direction: column;">
+            <div style="position: absolute; top: 15px; right: 15px; width: 90px; height: 120px; border: 2px dashed #ff8eb3;"><img src="image copy.png" style="width:100%; height:100%; object-fit:cover;"></div>
+            <div style="flex-grow: 1; overflow-y: auto; margin-top: 55px; line-height: 1.8; color: #333;">
+                <p>HBD นะคะคนอ้วนของเรา! 🎉 แป๊บๆ เราก็โตจนจะเข้ามหาลัยกันแล้วเนอะ... ไม่ว่าชีวิตจะวุ่นวายแค่ไหน เค้าสัญญาว่าจะไม่หายไปไหนแน่นอน จะคอยเป็นกำลังใจให้เธอเสมอ จะอยู่ข้างเธอเสมอ เวลาเธอเหนื่อย และจะเป็นแฟนที่น่ารักแบบนี้ไปตลอดเลย
+วันเกิดปีนี้ขอให้เธอสมหวังในทุกเรื่องที่ตั้งใจนะ เค้าจะคอยดูความสำเร็จของเธออยู่ตรงนี้ (และตรงที่ข้างๆ เธอด้วย) รักนะเจ้าตัวใหญ่ ! 🐥🌷" ไม่รู้จะบอกอะไรเหมือนกันบอกอยู่ทุกวัน ยังไงก็ขอให้เป็นปีที่ดี ไม่มีเรื่องอะไรเข้ามาทำร้ายเธอได้ เพราะเราจะยืนยังมันเอง แค่นี้แหละะ 💗</p>
+            </div>
+            <button class="main-btn" onclick="closeLetterAndGo()">ไปเป่าเค้กกัน 🎂</button>
+        </div>
+    </div>
+
+    <div class="card" id="p5">
+        <h1>🎂 อธิษฐานนะคนดี</h1>
+        <div style="font-size: 4rem;">🎂</div>
+        <input type="text" id="wishText" placeholder="พิมพ์คำอธิษฐานที่นี่..." style="width: 100%; padding: 15px; border-radius: 20px; border: 1px solid var(--sweet-pink); margin-top: 10px; text-align: center; outline: none;">
+        <button onclick="saveWishAndFinal()" class="main-btn" style="background: gold; color: #000;">⭐ ส่งคำอธิษฐานไปถึงดวงดาว</button>
+    </div>
+
+    <div id="finalScene">
+        <div class="fade-text" id="txt1">ให้หลับตานะ...</div>
+        <div id="giftBtnContainer">
+             <div style="color: white; margin-bottom: 25px; text-align: center; font-size: 1.2rem;">คำอธิษฐานส่งถึงดาวแล้ว...🌠</div>
+             <button class="main-btn" onclick="showCoupon()" style="background: #fff; color: #000; padding: 18px 35px; width: auto; font-size: 1.1rem; border-radius: 50px;">🎁 ลืมตามาเพื่อรับของขวัญ</button>
+        </div>
+    </div>
+
+    <div class="card" id="p6">
+        <h1>🎟️ ของขวัญพิเศษ</h1>
+        <div class="coupon-box">
+            <h3 style="color: var(--dark-pink); margin: 0;">คูปอง "ตามใจ 1 วันเต็ม"</h3>
+            <p style="font-size: 0.85rem; color: #666; margin: 10px 0;">ใช้ได้ทุกที่ ทุกเวลา ไม่บ่นแน่นอน <br>เค้าพร้อมตามใจเธอทุกอย่างเลย!</p>
+            <div style="border-top: 1px dashed #ddd; padding-top: 10px; font-weight: bold; color: var(--sweet-pink);">CODE: HBD-LOVE-2026</div>
+        </div>
+        <p style="margin-top: 20px; font-size: 0.8rem; color: #888;">แคปหน้าจอไว้มาแลกนะจ๊ะ 💗</p>
+    </div>
+
+    <script>
+        let score = 0;
+        let currentPin = "";
+        function playSFX(id) { const el = document.getElementById(id); if (el) { el.currentTime = 0; el.play().catch(e => {}); } }
+
+        function goToPage(id) {
+            document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        // เกมหน้า 1
+        const gBox = document.getElementById('gameBox');
+        const gameInt = setInterval(() => {
+            if(document.getElementById('p1').classList.contains('active')) {
+                const h = document.createElement('div'); h.innerHTML = '💗';
+                h.style.cssText = `position:absolute; top:-30px; left:${Math.random()*85}%; font-size:25px; cursor:pointer; transition:3s linear;`;
+                gBox.appendChild(h); setTimeout(() => h.style.top = '220px', 50);
+                h.onclick = () => {
+                    score++; playSFX('sfxClick'); document.getElementById('score').innerText = score + " / 5"; h.remove();
+                    if(score >= 5) { document.getElementById('bgMusic').play(); goToPage('p2'); clearInterval(gameInt); }
+                };
+            }
+        }, 1000);
+
+        // ระบบ PIN สวยๆ
+        const pinKeys = ['1','2','3','4','5','6','7','8','9','C','0','OK'];
+        pinKeys.forEach(k => {
+            const b = document.createElement('button');
+            b.className = 'pin-btn' + (k === 'OK' || k === 'C' ? ' special' : '');
+            b.innerText = k;
+            b.onclick = () => {
+                playSFX('sfxClick');
+                if(k === 'C') currentPin = "";
+                else if(k === 'OK') {
+                    if(currentPin === "010925") { playSFX('sfxCorrect'); goToPage('p3'); startSlides(); }
+                    else { currentPin = ""; alert('รหัสไม่ถูกต้องนะจ๊ะ'); }
+                } else if(currentPin.length < 6) currentPin += k;
+                document.querySelectorAll('.pin-dots span').forEach((d, i) => d.className = i < currentPin.length ? 'filled' : '');
+            };
+            document.getElementById('pinPad').appendChild(b);
+        });
+
+        // ระบบ Slide รูปภาพ
+        function startSlides() {
+            const ss = document.querySelectorAll('.mslide');
+            let i = 0;
+            const slideInt = setInterval(() => {
+                ss[i].style.opacity = 0; i++;
+                if(i < ss.length) { ss[i].style.opacity = 1; }
+                else { clearInterval(slideInt); goToPage('p4'); }
+            }, 3500); // แสดงรูปละ 3.5 วินาที
+        }
+
+        function openLetter() { document.getElementById('fullLetter').style.display = 'flex'; }
+        function closeLetterAndGo() { document.getElementById('fullLetter').style.display = 'none'; goToPage('p5'); }
+
+        // ฉากสุดท้าย 10 วินาที
+        function saveWishAndFinal() {
+            playSFX('sfxMagic');
+            document.getElementById('p5').style.display = 'none';
+            document.body.classList.add('night-mode');
+            document.getElementById('finalScene').style.display = 'flex';
+            
+            setTimeout(() => { document.getElementById('txt1').classList.add('show'); }, 1000);
+
+            // ดาวพุ่ง
+            setInterval(() => {
+                const s = document.createElement('div'); s.className = 'rising-star';
+                const size = Math.random() * 4 + 1;
+                s.style.cssText = `left:${Math.random()*100}vw; width:${size}px; height:${size}px; animation-duration:${Math.random()*4+6}s;`;
+                document.body.appendChild(s); setTimeout(() => s.remove(), 9000);
+            }, 250);
+
+            // รอ 10 วินาที
+            setTimeout(() => {
+                document.getElementById('txt1').style.opacity = 0;
+                setTimeout(() => {
+                    document.getElementById('txt1').style.display = 'none';
+                    const gc = document.getElementById('giftBtnContainer');
+                    gc.style.display = 'flex';
+                    setTimeout(() => gc.style.opacity = 1, 100);
+                }, 2000);
+            }, 10000); 
+        }
+
+        function showCoupon() {
+            document.getElementById('finalScene').style.display = 'none';
+            document.body.classList.remove('night-mode');
+            goToPage('p6');
+        }
+    </script>
+</body>
+</html>
